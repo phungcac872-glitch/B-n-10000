@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Biomnitrix Lab - Ten Ten Edition</title>
+    <style>
+        :root { --neon: #00ffaa; --bg: #080808; --card: #121212; --border: #1a1a1a; }
+        body { background: var(--bg); color: #fff; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 15px; overflow-x: hidden; }
+        
+        /* Header Hi-Tech */
+        .header { border-bottom: 1px solid var(--neon); padding-bottom: 10px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .header-icon { width: 30px; height: 30px; border: 2px solid var(--neon); border-radius: 50%; box-shadow: 0 0 10px var(--neon); }
+        .header-title { font-size: 0.9rem; letter-spacing: 2px; color: var(--neon); }
+
+        /* Khung chọn ADN giống Video */
+        .dna-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .dna-slot { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; position: relative; min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .dna-slot.active { border-color: var(--neon); box-shadow: inset 0 0 15px rgba(0,255,170,0.1); }
+        .dna-label { font-size: 0.65rem; color: var(--neon); position: absolute; top: 8px; left: 10px; font-weight: bold; }
+        
+        select { background: transparent; color: #fff; border: 1px solid #333; width: 90%; padding: 8px; border-radius: 5px; font-size: 0.8rem; margin-top: 15px; outline: none; }
+
+        /* Nút Bắt đầu dung hợp */
+        .btn-fuse { background: linear-gradient(180deg, var(--neon), #00a870); color: #000; border: none; width: 100%; padding: 15px; border-radius: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; box-shadow: 0 4px 15px rgba(0,255,170,0.3); margin-bottom: 25px; }
+        .btn-fuse:active { transform: scale(0.98); }
+
+        /* Báo cáo kết quả (Cực giống ảnh của bạn) */
+        #result { display: none; background: var(--card); border: 1px solid var(--neon); border-radius: 15px; padding: 20px; animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .res-header { display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 15px; font-size: 0.7rem; color: var(--neon); }
+        
+        .fusion-name { font-size: 1.8rem; font-weight: 900; text-align: center; margin: 10px 0; color: #fff; text-shadow: 0 0 20px var(--neon); }
+
+        /* Ma trận năng lượng (Bản tối ưu nhẹ) */
+        .stats-box { background: #000; border-radius: 10px; padding: 15px; border: 1px solid #222; }
+        .stat-row { margin-bottom: 10px; }
+        .stat-info { display: flex; justify-content: space-between; font-size: 0.7rem; color: #888; margin-bottom: 5px; }
+        .stat-bar { height: 4px; background: #1a1a1a; border-radius: 2px; overflow: hidden; }
+        .stat-fill { height: 100%; background: var(--neon); width: 0; transition: width 1s; box-shadow: 0 0 10px var(--neon); }
+
+        .safety-badge { background: #000; border: 1px solid #333; padding: 10px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; margin-top: 15px; }
+        .safety-text { font-size: 0.7rem; }
+        .safety-status { color: var(--neon); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-icon"></div>
+        <div class="header-title">LÕI OMNITRIX <br><span style="font-size: 0.6rem; color: #555;">USER_ID // TENNYSON</span></div>
+    </div>
+
+    <div class="dna-grid">
+        <div class="dna-slot active">
+            <div class="dna-label">ADN 1</div>
+            <select id="dna1"></select>
+            <div style="font-size: 0.6rem; color: #555; margin-top: 5px;">CƠ THỂ GỐC</div>
+        </div>
+        <div class="dna-slot active">
+            <div class="dna-label">ADN 2</div>
+            <select id="dna2"></select>
+            <div style="font-size: 0.6rem; color: #555; margin-top: 5px;">GEN PHỤ</div>
+        </div>
+    </div>
+
+    <button class="btn-fuse" onclick="startFusion()">BẮT ĐẦU DUNG HỢP</button>
+
+    <div id="result">
+        <div class="res-header">
+            <span>BÁO CÁO CHIẾN THUẬT</span>
+            <span>ID: #BIOMNI-V3</span>
+        </div>
+        
+        <div class="fusion-name" id="fName">DUNG HỢP...</div>
+
+        <div class="stats-box">
+            <div style="font-size: 0.6rem; color: var(--neon); margin-bottom: 10px;">MA TRẬN NĂNG LỰC</div>
+            <div class="stat-row">
+                <div class="stat-info">SỨC MẠNH <span id="v1">0</span></div>
+                <div class="stat-bar"><div id="b1" class="stat-fill"></div></div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-info">TỐC ĐỘ <span id="v2">0</span></div>
+                <div class="stat-bar"><div id="b2" class="stat-fill"></div></div>
+            </div>
+            <div class="stat-row">
+                <div class="stat-info">CHIẾN KỸ <span id="v3">0</span></div>
+                <div class="stat-bar"><div id="b3" class="stat-fill"></div></div>
+            </div>
+        </div>
+
+        <div class="safety-badge">
+            <div class="safety-text">PHÂN LOẠI AN TOÀN:</div>
+            <div class="safety-status">AN TOÀN</div>
+        </div>
+    </div>
+
+<script>
+    const aliens = {
+        "Four Arms": {s:95, v:40, k:85},
+        "XLR8": {s:50, v:100, k:70},
+        "Diamondhead": {s:85, v:55, k:90},
+        "Heatblast": {s:80, v:70, k:80},
+        "Sukuna": {s:100, v:98, k:100},
+        "Gojo": {s:95, v:100, k:100},
+        "Mahoraga": {s:98, v:85, k:95},
+        "Wildmutt": {s:70, v:85, k:75}
+    };
+
+    const s1 = document.getElementById('dna1'), s2 = document.getElementById('dna2');
+    Object.keys(aliens).sort().forEach(n => {
+        s1.innerHTML += `<option value="${n}">${n}</option>`;
+        s2.innerHTML += `<option value="${n}">${n}</option>`;
+    });
+
+    function startFusion() {
+        const n1 = s1.value, n2 = s2.value;
+        if(n1 === n2) return alert("Dữ liệu ADN trùng khớp!");
+
+        document.getElementById('result').style.display = 'block';
+        document.getElementById('fName').innerText = n1.slice(0,4).toUpperCase() + n2.slice(-4).toUpperCase();
+
+        const calc = (stat) => Math.min(100, Math.round((aliens[n1][stat] + aliens[n2][stat])/2 * 1.05));
+
+        const update = (id, barId, val) => {
+            document.getElementById(id).innerText = val;
+            document.getElementById(barId).style.width = val + "%";
+        };
+
+        update('v1', 'b1', calc('s'));
+        update('v2', 'b2', calc('v'));
+        update('v3', 'b3', calc('k'));
+    }
+</script>
+</body>
+</html>
